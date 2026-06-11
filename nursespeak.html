@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NurseSpeak — Pronunciation Coach for Nursing Students</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F3F8F8; --card:#FFFFFF; --card2:#EBF4F4; --ink:#13333C; --muted:#5C7882;
+  --teal:#0E8E8B; --teal-deep:#0A6B69; --teal-soft:#DCF1F0; --line:#D9E7E8;
+  --gold:#E8A23D; --gold-soft:#FCF1DD; --good:#2E9E6B; --good-soft:#E2F4EB;
+  --warn:#D98E2B; --warn-soft:#FBEFDC; --bad:#D45B52; --bad-soft:#FBE7E5;
+  --shadow:0 1px 2px rgba(19,51,60,.06),0 6px 18px rgba(19,51,60,.07);
+  --r:16px; --r-sm:10px;
+  --display:'Sora',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+}
+[data-theme="dark"]{
+  --bg:#0E1B1F; --card:#15262B; --card2:#1B3036; --ink:#E7F1F2; --muted:#8FA9B0;
+  --teal:#33BAB5; --teal-deep:#6BD6D2; --teal-soft:#123A3D; --line:#23404636;
+  --gold:#F0B45A; --gold-soft:#3A2E16; --good:#46BD86; --good-soft:#143427;
+  --warn:#E5A74E; --warn-soft:#3A2D14; --bad:#E5746B; --bad-soft:#3C1F1D;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 22px rgba(0,0,0,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--body);background:var(--bg);color:var(--ink);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;transition:background .25s,color .25s}
+button{font-family:var(--body);cursor:pointer;border:none;background:none;color:inherit}
+input,select{font-family:var(--body);font-size:15px;color:var(--ink)}
+h1,h2,h3{font-family:var(--display);line-height:1.25}
+h1{font-size:1.35rem;font-weight:700}
+h2{font-size:1.05rem;font-weight:700}
+h3{font-size:.92rem;font-weight:600}
+.app{display:flex;min-height:100vh}
+
+/* ---------- sidebar / nav ---------- */
+.sidebar{width:218px;flex-shrink:0;background:var(--card);border-right:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh}
+.logo{display:flex;align-items:center;gap:10px;padding:4px 8px 18px}
+.logo-mark{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--teal),var(--teal-deep));display:grid;place-items:center;color:#fff;flex-shrink:0}
+.logo-name{font-family:var(--display);font-weight:800;font-size:1.05rem;letter-spacing:-.01em}
+.logo-sub{font-size:.66rem;color:var(--muted);font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.nav-btn{display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border-radius:11px;font-size:.92rem;font-weight:500;color:var(--muted);transition:background .15s,color .15s;text-align:left}
+.nav-btn svg{flex-shrink:0}
+.nav-btn:hover{background:var(--card2);color:var(--ink)}
+.nav-btn.active{background:var(--teal-soft);color:var(--teal);font-weight:600}
+[data-theme="dark"] .nav-btn.active{color:var(--teal)}
+.sidebar-foot{margin-top:auto;padding:10px 8px;font-size:.74rem;color:var(--muted)}
+.streak-pill{display:inline-flex;align-items:center;gap:5px;background:var(--gold-soft);color:var(--gold);font-weight:700;font-size:.8rem;padding:4px 10px;border-radius:999px}
+
+.bottomnav{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);z-index:50;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.bottomnav-inner{display:flex;justify-content:space-around}
+.bottomnav .nav-btn{flex-direction:column;gap:3px;font-size:.6rem;padding:6px 8px;align-items:center;border-radius:10px}
+
+/* ---------- main ---------- */
+.main{flex:1;min-width:0;padding:26px 30px 60px;max-width:980px;margin:0 auto}
+.view{display:none;animation:fadein .25s ease}
+.view.active{display:block}
+@keyframes fadein{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:12px;flex-wrap:wrap}
+.eyebrow{font-size:.68rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--teal)}
+.sub{color:var(--muted);font-size:.86rem}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px}
+.grid{display:grid;gap:14px}
+.grid-4{grid-template-columns:repeat(4,1fr)}
+.grid-2{grid-template-columns:repeat(2,1fr)}
+.stat-num{font-family:var(--display);font-size:1.6rem;font-weight:800;letter-spacing:-.02em}
+.stat-label{font-size:.74rem;color:var(--muted);font-weight:600}
+.stat-ico{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;margin-bottom:8px}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 18px;border-radius:12px;font-weight:600;font-size:.9rem;transition:transform .12s,box-shadow .12s,background .15s}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--teal);color:#fff;box-shadow:0 3px 10px rgba(14,142,139,.3)}
+.btn-primary:hover{background:var(--teal-deep)}
+[data-theme="dark"] .btn-primary{color:#06292B}
+.btn-ghost{background:var(--card2);color:var(--ink)}
+.btn-ghost:hover{background:var(--teal-soft)}
+.btn-sm{padding:7px 13px;font-size:.82rem;border-radius:10px}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:4px 11px;border-radius:999px;font-size:.74rem;font-weight:600}
+.chip-teal{background:var(--teal-soft);color:var(--teal)}
+.chip-gold{background:var(--gold-soft);color:var(--gold)}
+.chip-good{background:var(--good-soft);color:var(--good)}
+.chip-warn{background:var(--warn-soft);color:var(--warn)}
+.chip-bad{background:var(--bad-soft);color:var(--bad)}
+.chip-mut{background:var(--card2);color:var(--muted)}
+
+.progressbar{height:8px;background:var(--card2);border-radius:99px;overflow:hidden}
+.progressbar>div{height:100%;background:var(--teal);border-radius:99px;transition:width .5s ease}
+.progressbar.gold>div{background:var(--gold)}
+
+/* ---------- dictionary ---------- */
+.searchrow{display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap}
+.searchbox{flex:1;min-width:200px;display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.searchbox input{border:none;outline:none;background:none;flex:1;min-width:0}
+.catscroll{display:flex;gap:8px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px;scrollbar-width:thin}
+.catpill{flex-shrink:0;padding:7px 14px;border-radius:999px;font-size:.78rem;font-weight:600;background:var(--card);border:1px solid var(--line);color:var(--muted);transition:all .15s}
+.catpill.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+[data-theme="dark"] .catpill.active{color:#06292B}
+.termcard{display:flex;flex-direction:column;gap:7px}
+.termhead{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.termword{font-family:var(--display);font-weight:700;font-size:1.04rem;letter-spacing:-.01em}
+.phon{font-size:.8rem;color:var(--teal);font-weight:600;letter-spacing:.02em}
+.termdef{font-size:.86rem;color:var(--muted)}
+.termex{font-size:.8rem;color:var(--muted);font-style:italic;border-left:3px solid var(--teal-soft);padding-left:9px}
+.iconbtn{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--card2);color:var(--muted);transition:all .15s;flex-shrink:0}
+.iconbtn:hover{background:var(--teal-soft);color:var(--teal)}
+.iconbtn.fav{color:var(--gold);background:var(--gold-soft)}
+.termfoot{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:2px}
+
+/* ---------- practice (signature) ---------- */
+.practice-stage{max-width:620px;margin:0 auto;text-align:center}
+.practice-word{font-family:var(--display);font-size:2.1rem;font-weight:800;letter-spacing:-.02em;margin:6px 0 2px}
+.syl-lane{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:16px 0 6px}
+.syl{font-family:var(--display);font-weight:700;font-size:1.05rem;padding:10px 15px;border-radius:13px;background:var(--card2);color:var(--ink);border:2px solid transparent;transition:all .25s;letter-spacing:.02em}
+.syl.stress{background:var(--teal-soft);color:var(--teal)}
+.syl.lit{transform:translateY(-4px);border-color:var(--teal);box-shadow:0 4px 12px rgba(14,142,139,.25)}
+.syl.ok{background:var(--good-soft);color:var(--good);border-color:transparent}
+.syl.miss{background:var(--bad-soft);color:var(--bad);animation:shake .4s}
+@keyframes shake{0%,100%{transform:none}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+.micwrap{position:relative;display:inline-grid;place-items:center;margin:20px 0 8px}
+.micbtn{width:86px;height:86px;border-radius:50%;background:var(--teal);color:#fff;display:grid;place-items:center;box-shadow:0 6px 20px rgba(14,142,139,.4);transition:all .2s;position:relative;z-index:2}
+[data-theme="dark"] .micbtn{color:#06292B}
+.micbtn:hover{transform:scale(1.05)}
+.micbtn.listening{background:var(--bad);animation:micpulse 1.2s infinite}
+@keyframes micpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+.ripple{position:absolute;inset:-14px;border-radius:50%;border:2px solid var(--teal);opacity:0;z-index:1}
+.listening~.ripple,.micbtn.listening+.ripple{animation:ripple 1.4s infinite}
+@keyframes ripple{0%{transform:scale(.8);opacity:.7}100%{transform:scale(1.5);opacity:0}}
+.scorering{width:120px;height:120px;margin:0 auto}
+.feedback-line{font-size:.95rem;font-weight:600;min-height:1.6em}
+.heard{font-size:.82rem;color:var(--muted)}
+.practice-ctl{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+
+/* ---------- quiz ---------- */
+.quiz-opt{display:block;width:100%;text-align:left;padding:13px 16px;border-radius:13px;background:var(--card);border:1.5px solid var(--line);margin-bottom:10px;font-size:.92rem;font-weight:500;transition:all .15s}
+.quiz-opt:hover{border-color:var(--teal);background:var(--teal-soft)}
+.quiz-opt.right{border-color:var(--good);background:var(--good-soft);color:var(--good);font-weight:600}
+.quiz-opt.wrong{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.quizmode{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:16px;text-align:left}
+.quizmode:hover{border-color:var(--teal)}
+.spellinput{width:100%;padding:13px 16px;border-radius:13px;border:1.5px solid var(--line);background:var(--card);font-size:1.05rem;font-family:var(--display);font-weight:600;letter-spacing:.04em;outline:none;text-align:center}
+.spellinput:focus{border-color:var(--teal)}
+.timerbar{height:6px;background:var(--card2);border-radius:99px;overflow:hidden;margin-bottom:14px}
+.timerbar>div{height:100%;background:var(--warn);border-radius:99px;transition:width 1s linear}
+
+/* ---------- rewards ---------- */
+.badge-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.badge{text-align:center;padding:16px 10px;opacity:.45;filter:grayscale(.7);transition:all .3s}
+.badge.earned{opacity:1;filter:none}
+.badge-ico{width:54px;height:54px;border-radius:50%;background:var(--gold-soft);display:grid;place-items:center;margin:0 auto 8px;font-size:1.5rem}
+.badge.earned .badge-ico{box-shadow:0 0 0 3px var(--gold-soft),0 4px 12px rgba(232,162,61,.35)}
+.badge-name{font-weight:700;font-size:.82rem;font-family:var(--display)}
+.badge-desc{font-size:.7rem;color:var(--muted)}
+.levelcard{display:flex;align-items:center;gap:16px}
+.levelnum{width:58px;height:58px;border-radius:16px;background:linear-gradient(135deg,var(--teal),var(--teal-deep));color:#fff;display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:1.4rem;flex-shrink:0}
+
+/* ---------- progress ---------- */
+.catrow{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
+.catrow:last-child{border:none}
+.catrow .name{width:130px;font-size:.84rem;font-weight:600;flex-shrink:0}
+.catrow .progressbar{flex:1}
+.catrow .pct{width:74px;text-align:right;font-size:.78rem;color:var(--muted);flex-shrink:0}
+.histbars{display:flex;align-items:flex-end;gap:6px;height:110px;padding-top:8px}
+.histbar{flex:1;background:var(--teal);border-radius:6px 6px 3px 3px;min-height:4px;position:relative;transition:height .5s ease;max-width:42px}
+.histbar span{position:absolute;top:-19px;left:50%;transform:translateX(-50%);font-size:.66rem;font-weight:700;color:var(--muted)}
+
+/* ---------- settings ---------- */
+.setrow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}
+.setrow:last-child{border:none}
+.setlabel{font-weight:600;font-size:.9rem}
+.setdesc{font-size:.76rem;color:var(--muted)}
+.toggle{width:46px;height:26px;border-radius:99px;background:var(--card2);position:relative;transition:background .2s;flex-shrink:0;border:1px solid var(--line)}
+.toggle::after{content:'';position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:2px;left:2px;transition:left .2s;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.toggle.on{background:var(--teal);border-color:var(--teal)}
+.toggle.on::after{left:22px}
+select.sel{padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--card);outline:none}
+.catcheck{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);font-size:.78rem;font-weight:600;margin:0 6px 8px 0;color:var(--muted);transition:all .15s}
+.catcheck.on{background:var(--teal-soft);color:var(--teal);border-color:var(--teal)}
+
+/* ---------- toast & confetti ---------- */
+.toast{position:fixed;top:18px;left:50%;transform:translateX(-50%) translateY(-80px);background:var(--ink);color:var(--bg);padding:11px 20px;border-radius:13px;font-weight:600;font-size:.88rem;z-index:200;transition:transform .35s cubic-bezier(.34,1.4,.6,1);box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;align-items:center;gap:9px;max-width:90vw}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.confetti{position:fixed;top:-12px;border-radius:3px;z-index:300;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(105vh) rotate(660deg);opacity:.8}}
+.empty{text-align:center;color:var(--muted);padding:34px 12px;font-size:.88rem}
+
+@media (prefers-reduced-motion:reduce){*{animation-duration:.001s!important;transition-duration:.001s!important}}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+
+@media (max-width:840px){
+  .sidebar{display:none}
+  .bottomnav{display:block}
+  .main{padding:18px 16px 96px}
+  .grid-4{grid-template-columns:repeat(2,1fr)}
+  .grid-2{grid-template-columns:1fr}
+  .practice-word{font-size:1.7rem}
+  .catrow .name{width:96px}
+}
+</style>
+</head>
+<body data-theme="light">
+<div class="app">
+
+<!-- ============ SIDEBAR ============ -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-mark"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v6m0 6v6M3 12h6m6 0h6"/><circle cx="12" cy="12" r="2.4" fill="currentColor" stroke="none"/></svg></div>
+    <div><div class="logo-name">NurseSpeak</div><div class="logo-sub">Pronounce · Learn · Pass</div></div>
+  </div>
+  <nav id="sidenav"></nav>
+  <div class="sidebar-foot">
+    <span class="streak-pill">🔥 <span class="streakNum">0</span>-day streak</span>
+    <div style="margin-top:9px">Made for first-year nursing students.</div>
+  </div>
+</aside>
+
+<!-- ============ MAIN ============ -->
+<main class="main">
+
+<!-- DASHBOARD -->
+<section class="view" id="view-dashboard">
+  <div class="topbar">
+    <div>
+      <div class="eyebrow">Welcome back</div>
+      <h1 id="dashGreeting">Hi, future nurse 👋</h1>
+      <div class="sub">Small daily practice beats cramming. You've got this.</div>
+    </div>
+    <button class="btn btn-primary" onclick="startContinuePractice()">▶ Continue practice</button>
+  </div>
+
+  <div class="grid grid-4" style="margin-bottom:14px">
+    <div class="card"><div class="stat-ico" style="background:var(--gold-soft);color:var(--gold)">★</div><div class="stat-num" id="statStars">0</div><div class="stat-label">Stars earned</div></div>
+    <div class="card"><div class="stat-ico" style="background:var(--bad-soft);color:var(--bad)">🔥</div><div class="stat-num" id="statStreak">0</div><div class="stat-label">Day streak</div></div>
+    <div class="card"><div class="stat-ico" style="background:var(--good-soft);color:var(--good)">✓</div><div class="stat-num" id="statMastered">0</div><div class="stat-label">Terms mastered</div></div>
+    <div class="card"><div class="stat-ico" style="background:var(--teal-soft);color:var(--teal)">🎓</div><div class="stat-num" id="statLevel">1</div><div class="stat-label" id="statLevelName">Beginner Nurse</div></div>
+  </div>
+
+  <div class="grid grid-2" style="margin-bottom:14px">
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:9px"><h2>Today's goal</h2><span class="chip chip-teal" id="goalChip">0 / 10</span></div>
+      <div class="progressbar"><div id="goalBar" style="width:0%"></div></div>
+      <div class="sub" style="margin-top:9px" id="goalMsg">Practice or quiz a term to get started.</div>
+    </div>
+    <div class="card" id="wodCard">
+      <div style="display:flex;justify-content:space-between;align-items:center"><h2>Word of the day</h2><button class="iconbtn" id="wodPlay" title="Listen" aria-label="Listen to word of the day">🔊</button></div>
+      <div class="termword" id="wodWord" style="margin-top:7px">—</div>
+      <div class="phon" id="wodPhon"></div>
+      <div class="termdef" id="wodDef" style="margin-top:5px"></div>
+      <button class="btn btn-ghost btn-sm" style="margin-top:11px" id="wodPractice">🎤 Practice this word</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><h2>Needs more practice</h2><button class="btn btn-ghost btn-sm" onclick="go('practice')">Open practice</button></div>
+    <div id="weakList"></div>
+  </div>
+</section>
+
+<!-- DICTIONARY -->
+<section class="view" id="view-dictionary">
+  <div class="topbar"><div><div class="eyebrow">Medical dictionary</div><h1>Look it up, hear it, say it</h1><div class="sub" id="dictCount"></div></div></div>
+  <div class="searchrow">
+    <div class="searchbox"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="dictSearch" type="search" placeholder="Search terms, meanings, categories…" aria-label="Search dictionary"></div>
+    <button class="btn btn-ghost" id="favFilterBtn">★ Favorites</button>
+  </div>
+  <div class="catscroll" id="dictCats"></div>
+  <div class="grid grid-2" id="dictList"></div>
+</section>
+
+<!-- PRACTICE -->
+<section class="view" id="view-practice">
+  <div class="topbar"><div><div class="eyebrow">Pronunciation practice</div><h1>Listen, then say it out loud</h1><div class="sub">Tap Listen first, then Speak Now and pronounce the term clearly.</div></div>
+    <button class="btn btn-ghost btn-sm" onclick="nextPracticeTerm()">Skip → next term</button></div>
+
+  <div class="card practice-stage">
+    <span class="chip chip-mut" id="pCat">Category</span>
+    <div class="practice-word" id="pWord">—</div>
+    <div class="phon" id="pPhonFull"></div>
+    <div class="syl-lane" id="pSyls"></div>
+    <div class="termdef" id="pDef" style="max-width:460px;margin:4px auto 0"></div>
+
+    <div class="micwrap">
+      <button class="micbtn" id="micBtn" aria-label="Speak now">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+      </button>
+      <div class="ripple"></div>
+    </div>
+    <div style="font-size:.74rem;color:var(--muted);font-weight:600" id="micHint">Tap to speak</div>
+
+    <div class="feedback-line" id="pFeedback" style="margin-top:12px"></div>
+    <div class="heard" id="pHeard"></div>
+    <div id="pScoreWrap" style="display:none;margin-top:6px">
+      <svg class="scorering" viewBox="0 0 100 100">
+        <circle cx="50" cy="50" r="42" fill="none" stroke="var(--card2)" stroke-width="9"/>
+        <circle id="ringFg" cx="50" cy="50" r="42" fill="none" stroke="var(--teal)" stroke-width="9" stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="264" transform="rotate(-90 50 50)" style="transition:stroke-dashoffset .8s ease"/>
+        <text id="ringTxt" x="50" y="55" text-anchor="middle" font-size="22" font-weight="800" fill="var(--ink)" font-family="Sora,sans-serif">0</text>
+      </svg>
+      <div style="font-size:.72rem;color:var(--muted);font-weight:600">Pronunciation score</div>
+    </div>
+
+    <div class="practice-ctl">
+      <button class="btn btn-ghost" id="pListen">🔊 Listen</button>
+      <button class="btn btn-primary" id="pSpeak">🎤 Speak now</button>
+      <button class="btn btn-ghost" id="pSlow">🐢 Slow replay</button>
+    </div>
+  </div>
+</section>
+
+<!-- QUIZ -->
+<section class="view" id="view-quiz">
+  <div class="topbar"><div><div class="eyebrow">Quiz mode</div><h1>Test what you know</h1><div class="sub">Pick a mode. Correct answers earn stars and count toward mastery.</div></div></div>
+  <div id="quizMenu" class="grid grid-2">
+    <button class="card quizmode" onclick="startQuiz('mc')"><span class="chip chip-teal">📖 Meaning</span><h3>Multiple choice</h3><span class="sub">Pick the right definition for the term.</span></button>
+    <button class="card quizmode" onclick="startQuiz('rev')"><span class="chip chip-teal">🔁 Reverse match</span><h3>Term ↔ definition</h3><span class="sub">Read a definition, choose the matching term.</span></button>
+    <button class="card quizmode" onclick="startQuiz('audio')"><span class="chip chip-teal">🔊 Listening</span><h3>Match the audio</h3><span class="sub">Hear a term, pick the word you heard.</span></button>
+    <button class="card quizmode" onclick="startQuiz('spell')"><span class="chip chip-teal">✏️ Spelling</span><h3>Spelling challenge</h3><span class="sub">Hear it, then type it correctly.</span></button>
+    <button class="card quizmode" onclick="startQuiz('say')"><span class="chip chip-teal">🎤 Speaking</span><h3>Say the term</h3><span class="sub">Read the definition, say the term aloud.</span></button>
+    <button class="card quizmode" onclick="startQuiz('timed')"><span class="chip chip-warn">⏱ Timed</span><h3>Timed review</h3><span class="sub">Quick-fire meanings for exam prep. 15s each.</span></button>
+  </div>
+  <div id="quizPlay" style="display:none;max-width:620px;margin:0 auto">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <span class="chip chip-teal" id="quizProg">1 / 8</span>
+      <span class="chip chip-gold" id="quizScore">★ 0</span>
+      <button class="btn btn-ghost btn-sm" onclick="endQuiz(true)">Exit quiz</button>
+    </div>
+    <div class="timerbar" id="quizTimerBar" style="display:none"><div style="width:100%"></div></div>
+    <div class="card" id="quizQ"></div>
+  </div>
+</section>
+
+<!-- REWARDS -->
+<section class="view" id="view-rewards">
+  <div class="topbar"><div><div class="eyebrow">Rewards</div><h1>Your achievements</h1><div class="sub">Consistency earns stars, badges, and levels.</div></div></div>
+  <div class="card levelcard" style="margin-bottom:14px">
+    <div class="levelnum" id="lvlNum">1</div>
+    <div style="flex:1">
+      <h2 id="lvlName">Beginner Nurse</h2>
+      <div class="sub" id="lvlNext" style="margin:4px 0 8px"></div>
+      <div class="progressbar gold"><div id="lvlBar" style="width:0%"></div></div>
+    </div>
+  </div>
+  <div class="card" style="margin-bottom:14px">
+    <h2 style="margin-bottom:6px">Weekly goal</h2>
+    <div class="sub" id="weekMsg"></div>
+    <div class="progressbar" style="margin-top:9px"><div id="weekBar" style="width:0%"></div></div>
+  </div>
+  <div class="card"><h2 style="margin-bottom:14px">Badges</h2><div class="badge-grid" id="badgeGrid"></div></div>
+</section>
+
+<!-- PROGRESS -->
+<section class="view" id="view-progress">
+  <div class="topbar"><div><div class="eyebrow">Progress</div><h1>Watch yourself improve</h1><div class="sub">Mastery by category, recent scores, and terms to review.</div></div></div>
+  <div class="grid grid-2" style="margin-bottom:14px">
+    <div class="card"><h2 style="margin-bottom:8px">Mastery by category</h2><div id="catProgress"></div></div>
+    <div class="card"><h2 style="margin-bottom:2px">Recent pronunciation scores</h2><div class="sub">Your last 10 attempts</div><div class="histbars" id="scoreHist"></div></div>
+  </div>
+  <div class="card">
+    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap" id="statusTabs">
+      <button class="catpill active" data-st="all">All</button>
+      <button class="catpill" data-st="new">New</button>
+      <button class="catpill" data-st="practicing">Practicing</button>
+      <button class="catpill" data-st="mastered">Mastered</button>
+      <button class="catpill" data-st="review">Needs review</button>
+    </div>
+    <div id="statusList"></div>
+  </div>
+</section>
+
+<!-- SETTINGS -->
+<section class="view" id="view-settings">
+  <div class="topbar"><div><div class="eyebrow">Settings</div><h1>Make it yours</h1></div></div>
+  <div class="card" style="margin-bottom:14px">
+    <div class="setrow"><div><div class="setlabel">Sound</div><div class="setdesc">Pronunciation audio and effects</div></div><button class="toggle on" id="setSound" role="switch" aria-checked="true" aria-label="Sound"></button></div>
+    <div class="setrow"><div><div class="setlabel">Dark mode</div><div class="setdesc">Easier on the eyes for night study</div></div><button class="toggle" id="setDark" role="switch" aria-checked="false" aria-label="Dark mode"></button></div>
+    <div class="setrow"><div><div class="setlabel">Playback speed</div><div class="setdesc">How fast terms are spoken</div></div>
+      <select class="sel" id="setRate"><option value="0.7">Slow</option><option value="0.9" selected>Normal</option><option value="1.1">Fast</option></select></div>
+    <div class="setrow"><div><div class="setlabel">Quiz difficulty</div><div class="setdesc">Number of answer choices & question count</div></div>
+      <select class="sel" id="setDiff"><option value="easy">Gentle (3 choices)</option><option value="normal" selected>Standard (4 choices)</option><option value="hard">Challenge (5 choices)</option></select></div>
+    <div class="setrow"><div><div class="setlabel">Daily goal</div><div class="setdesc">Practice items per day</div></div>
+      <select class="sel" id="setGoal"><option value="5">5 items</option><option value="10" selected>10 items</option><option value="15">15 items</option><option value="20">20 items</option></select></div>
+  </div>
+  <div class="card" style="margin-bottom:14px">
+    <h2 style="margin-bottom:4px">Categories to study</h2>
+    <div class="setdesc" style="margin-bottom:12px">Practice and quizzes will only use the categories you select.</div>
+    <div id="setCats"></div>
+  </div>
+  <div class="card">
+    <div class="setrow"><div><div class="setlabel">Reset progress</div><div class="setdesc">Clears stars, streaks, badges, and term history. Cannot be undone.</div></div>
+      <button class="btn btn-ghost btn-sm" id="resetBtn" style="color:var(--bad)">Reset</button></div>
+  </div>
+</section>
+
+</main>
+</div>
+
+<!-- bottom nav (mobile) -->
+<nav class="bottomnav"><div class="bottomnav-inner" id="bottomnav"></div></nav>
+<div class="toast" id="toast"></div>
+<script>
+/* ================= DATA ================= */
+// syl: syllables; stress: index of stressed syllable; say: text for TTS (if different)
+const TERMS=[
+// Anatomy
+{w:"Clavicle",syl:["KLAV","ih","kul"],stress:0,ph:"KLAV-ih-kul",d:"The collarbone; connects the arm to the body.",c:"Anatomy",ex:"The patient fractured her left clavicle in the fall."},
+{w:"Femur",syl:["FEE","mur"],stress:0,ph:"FEE-mur",d:"The thigh bone; the longest bone in the body.",c:"Anatomy",ex:"X-rays confirmed a hairline fracture of the femur."},
+{w:"Trachea",syl:["TRAY","kee","uh"],stress:0,ph:"TRAY-kee-uh",d:"The windpipe; carries air to the lungs.",c:"Anatomy",ex:"The tube is positioned just above the trachea."},
+{w:"Esophagus",syl:["ih","SOF","uh","gus"],stress:1,ph:"ih-SOF-uh-gus",d:"The muscular tube carrying food from throat to stomach.",c:"Anatomy",ex:"Acid reflux irritates the lining of the esophagus."},
+{w:"Abdomen",syl:["AB","duh","men"],stress:0,ph:"AB-duh-men",d:"The belly area between the chest and pelvis.",c:"Anatomy",ex:"She reported sharp pain in the lower abdomen."},
+{w:"Sternum",syl:["STUR","num"],stress:0,ph:"STUR-num",d:"The breastbone in the center of the chest.",c:"Anatomy",ex:"Chest compressions are delivered over the sternum."},
+// Physiology
+{w:"Respiration",syl:["res","pih","RAY","shun"],stress:2,ph:"res-pih-RAY-shun",d:"The process of breathing; gas exchange in the body.",c:"Physiology",ex:"Count respirations for a full thirty seconds."},
+{w:"Metabolism",syl:["muh","TAB","uh","liz","um"],stress:1,ph:"muh-TAB-uh-liz-um",d:"All chemical processes that keep the body running.",c:"Physiology",ex:"Thyroid hormones regulate the body's metabolism."},
+{w:"Homeostasis",syl:["hoh","mee","oh","STAY","sis"],stress:3,ph:"hoh-mee-oh-STAY-sis",d:"The body keeping its internal balance steady.",c:"Physiology",ex:"Sweating helps maintain temperature homeostasis."},
+{w:"Perfusion",syl:["per","FYOO","zhun"],stress:1,ph:"per-FYOO-zhun",d:"Blood flow delivering oxygen to tissues.",c:"Physiology",ex:"Check capillary refill to assess perfusion."},
+{w:"Diffusion",syl:["dih","FYOO","zhun"],stress:1,ph:"dih-FYOO-zhun",d:"Movement of particles from high to low concentration.",c:"Physiology",ex:"Oxygen enters the blood by diffusion in the lungs."},
+// Vital signs
+{w:"Hypertension",syl:["hy","per","TEN","shun"],stress:2,ph:"hy-per-TEN-shun",d:"High blood pressure.",c:"Vital Signs",ex:"His hypertension is managed with daily medication."},
+{w:"Hypotension",syl:["hy","poh","TEN","shun"],stress:2,ph:"hy-poh-TEN-shun",d:"Low blood pressure.",c:"Vital Signs",ex:"Watch for hypotension after giving the diuretic."},
+{w:"Tachycardia",syl:["tak","ih","KAR","dee","uh"],stress:2,ph:"tak-ih-KAR-dee-uh",d:"A fast heart rate, usually over 100 beats per minute.",c:"Vital Signs",ex:"The monitor showed tachycardia at 128 beats per minute."},
+{w:"Bradycardia",syl:["brad","ih","KAR","dee","uh"],stress:2,ph:"brad-ih-KAR-dee-uh",d:"A slow heart rate, usually under 60 beats per minute.",c:"Vital Signs",ex:"Athletes often have harmless resting bradycardia."},
+{w:"Tachypnea",syl:["tak","ip","NEE","uh"],stress:2,ph:"tak-ip-NEE-uh",d:"Abnormally fast breathing.",c:"Vital Signs",ex:"The infant showed tachypnea and nasal flaring."},
+{w:"Apnea",syl:["AP","nee","uh"],stress:0,ph:"AP-nee-uh",d:"A pause or absence of breathing.",c:"Vital Signs",ex:"Sleep apnea causes repeated pauses in breathing at night."},
+{w:"Afebrile",syl:["ay","FEB","ryl"],stress:1,ph:"ay-FEB-ryl",d:"Without a fever; normal body temperature.",c:"Vital Signs",ex:"The patient has been afebrile for 24 hours."},
+{w:"Systolic",syl:["sis","TOL","ik"],stress:1,ph:"sis-TOL-ik",d:"The top blood pressure number; pressure when the heart beats.",c:"Vital Signs",ex:"Her systolic pressure dropped below 90."},
+{w:"Diastolic",syl:["dy","uh","STOL","ik"],stress:2,ph:"dy-uh-STOL-ik",d:"The bottom blood pressure number; pressure between beats.",c:"Vital Signs",ex:"A diastolic reading above 90 needs follow-up."},
+// Medications
+{w:"Analgesic",syl:["an","ul","JEE","zik"],stress:2,ph:"an-ul-JEE-zik",d:"A medication that relieves pain.",c:"Medications",ex:"An analgesic was given before the dressing change."},
+{w:"Antibiotic",syl:["an","tee","by","OT","ik"],stress:3,ph:"an-tee-by-OT-ik",d:"A medication that fights bacterial infections.",c:"Medications",ex:"Finish the full course of the antibiotic."},
+{w:"Anticoagulant",syl:["an","tee","koh","AG","yoo","lunt"],stress:3,ph:"an-tee-koh-AG-yoo-lunt",d:"A medication that prevents blood clots; a blood thinner.",c:"Medications",ex:"Monitor for bruising while on an anticoagulant."},
+{w:"Antiemetic",syl:["an","tee","eh","MET","ik"],stress:3,ph:"an-tee-eh-MET-ik",d:"A medication that prevents nausea and vomiting.",c:"Medications",ex:"An antiemetic was given before chemotherapy."},
+{w:"Diuretic",syl:["dy","yoo","RET","ik"],stress:2,ph:"dy-yoo-RET-ik",d:"A medication that removes excess fluid through urine.",c:"Medications",ex:"Weigh the patient daily while on a diuretic."},
+{w:"Antipyretic",syl:["an","tee","py","RET","ik"],stress:3,ph:"an-tee-py-RET-ik",d:"A medication that reduces fever.",c:"Medications",ex:"Acetaminophen works as an antipyretic."},
+// Abbreviations
+{w:"PRN",syl:["P","R","N"],stress:2,ph:"pee-ar-EN",say:"P R N",d:"'As needed' — give the medication only when required.",c:"Abbreviations",ex:"Pain medication is ordered PRN every four hours."},
+{w:"NPO",syl:["N","P","O"],stress:2,ph:"en-pee-OH",say:"N P O",d:"'Nothing by mouth' — no food or drink.",c:"Abbreviations",ex:"The patient is NPO after midnight for surgery."},
+{w:"STAT",syl:["STAT"],stress:0,ph:"STAT",d:"Immediately; without delay.",c:"Abbreviations",ex:"The provider ordered labs STAT."},
+// Procedures
+{w:"Auscultation",syl:["aws","kul","TAY","shun"],stress:2,ph:"aws-kul-TAY-shun",d:"Listening to body sounds with a stethoscope.",c:"Procedures",ex:"Lung auscultation revealed crackles in both bases."},
+{w:"Palpation",syl:["pal","PAY","shun"],stress:1,ph:"pal-PAY-shun",d:"Examining the body by touch.",c:"Procedures",ex:"Palpation of the abdomen showed no tenderness."},
+{w:"Catheterization",syl:["kath","eh","ter","ih","ZAY","shun"],stress:4,ph:"kath-eh-ter-ih-ZAY-shun",d:"Inserting a tube into the body, often the bladder.",c:"Procedures",ex:"Urinary catheterization requires sterile technique."},
+{w:"Intubation",syl:["in","too","BAY","shun"],stress:2,ph:"in-too-BAY-shun",d:"Placing a breathing tube into the airway.",c:"Procedures",ex:"The team prepared for emergency intubation."},
+{w:"Venipuncture",syl:["VEN","ih","punk","chur"],stress:0,ph:"VEN-ih-punk-chur",d:"Puncturing a vein, usually to draw blood.",c:"Procedures",ex:"Venipuncture is easiest at the antecubital fossa."},
+{w:"Suctioning",syl:["SUK","shun","ing"],stress:0,ph:"SUK-shun-ing",d:"Removing secretions from the airway with suction.",c:"Procedures",ex:"Suctioning cleared the patient's airway."},
+// Common diseases
+{w:"Pneumonia",syl:["noo","MOH","nyuh"],stress:1,ph:"noo-MOH-nyuh",d:"Infection that inflames the air sacs in the lungs.",c:"Common Diseases",ex:"She was admitted with community-acquired pneumonia."},
+{w:"Anemia",syl:["uh","NEE","mee","uh"],stress:1,ph:"uh-NEE-mee-uh",d:"Too few healthy red blood cells; causes fatigue.",c:"Common Diseases",ex:"Iron-deficiency anemia is common in young adults."},
+{w:"Sepsis",syl:["SEP","sis"],stress:0,ph:"SEP-sis",d:"A dangerous body-wide response to infection.",c:"Common Diseases",ex:"Early recognition of sepsis saves lives."},
+{w:"Asthma",syl:["AZ","muh"],stress:0,ph:"AZ-muh",d:"A condition where airways narrow and swell, making breathing hard.",c:"Common Diseases",ex:"Cold air can trigger her asthma."},
+{w:"Cellulitis",syl:["sel","yoo","LY","tis"],stress:2,ph:"sel-yoo-LY-tis",d:"A bacterial skin infection causing redness and swelling.",c:"Common Diseases",ex:"The leg wound developed cellulitis."},
+{w:"Hypoglycemia",syl:["hy","poh","gly","SEE","mee","uh"],stress:3,ph:"hy-poh-gly-SEE-mee-uh",d:"Low blood sugar.",c:"Common Diseases",ex:"Shakiness and sweating can signal hypoglycemia."},
+// Lab terms
+{w:"Hemoglobin",syl:["HEE","muh","gloh","bin"],stress:0,ph:"HEE-muh-gloh-bin",d:"The protein in red blood cells that carries oxygen.",c:"Lab Terms",ex:"Her hemoglobin was low after the surgery."},
+{w:"Hematocrit",syl:["hih","MAT","uh","krit"],stress:1,ph:"hih-MAT-uh-krit",d:"The percentage of blood made up of red blood cells.",c:"Lab Terms",ex:"The hematocrit dropped after the bleed."},
+{w:"Electrolytes",syl:["ih","LEK","truh","lyts"],stress:1,ph:"ih-LEK-truh-lyts",d:"Minerals like sodium and potassium that keep body functions balanced.",c:"Lab Terms",ex:"Vomiting can throw off your electrolytes."},
+{w:"Glucose",syl:["GLOO","kohs"],stress:0,ph:"GLOO-kohs",d:"Blood sugar; the body's main energy source.",c:"Lab Terms",ex:"Check the glucose before giving insulin."},
+{w:"Creatinine",syl:["kree","AT","ih","neen"],stress:1,ph:"kree-AT-ih-neen",d:"A waste product used to measure kidney function.",c:"Lab Terms",ex:"A rising creatinine suggests kidney strain."},
+{w:"Bilirubin",syl:["bil","ih","ROO","bin"],stress:2,ph:"bil-ih-ROO-bin",d:"A yellow substance from broken-down red cells; high levels cause jaundice.",c:"Lab Terms",ex:"Newborns are screened for high bilirubin."},
+// Patient care
+{w:"Ambulate",syl:["AM","byoo","layt"],stress:0,ph:"AM-byoo-layt",d:"To walk, especially after illness or surgery.",c:"Patient Care",ex:"Help the patient ambulate in the hallway twice today."},
+{w:"Asepsis",syl:["ay","SEP","sis"],stress:1,ph:"ay-SEP-sis",d:"Keeping things free of germs to prevent infection.",c:"Patient Care",ex:"Surgical asepsis is required for catheter insertion."},
+{w:"Edema",syl:["ih","DEE","muh"],stress:1,ph:"ih-DEE-muh",d:"Swelling caused by fluid trapped in body tissues.",c:"Patient Care",ex:"She has pitting edema in both ankles."},
+{w:"Cyanosis",syl:["sy","uh","NOH","sis"],stress:2,ph:"sy-uh-NOH-sis",d:"Bluish skin color from low oxygen.",c:"Patient Care",ex:"Cyanosis around the lips signals low oxygen."},
+{w:"Dyspnea",syl:["DISP","nee","uh"],stress:0,ph:"DISP-nee-uh",d:"Difficult or labored breathing; shortness of breath.",c:"Patient Care",ex:"He reported dyspnea when climbing stairs."},
+{w:"Hemorrhage",syl:["HEM","er","ij"],stress:0,ph:"HEM-er-ij",d:"Heavy or uncontrolled bleeding.",c:"Patient Care",ex:"Apply firm pressure to control the hemorrhage."},
+{w:"Lethargic",syl:["luh","THAR","jik"],stress:1,ph:"luh-THAR-jik",d:"Unusually drowsy, sluggish, or hard to wake.",c:"Patient Care",ex:"The patient became lethargic after the medication."},
+{w:"Turgor",syl:["TUR","gor"],stress:0,ph:"TUR-gor",d:"Skin elasticity; used to check hydration.",c:"Patient Care",ex:"Poor skin turgor suggests dehydration."},
+// Pharmacology basics
+{w:"Intravenous",syl:["in","truh","VEE","nus"],stress:2,ph:"in-truh-VEE-nus",d:"Given directly into a vein (IV).",c:"Pharmacology",ex:"Fluids were started through an intravenous line."},
+{w:"Subcutaneous",syl:["sub","kyoo","TAY","nee","us"],stress:2,ph:"sub-kyoo-TAY-nee-us",d:"Injected into the fatty tissue just under the skin.",c:"Pharmacology",ex:"Insulin is given by subcutaneous injection."},
+{w:"Intramuscular",syl:["in","truh","MUS","kyoo","lur"],stress:2,ph:"in-truh-MUS-kyoo-lur",d:"Injected deep into a muscle (IM).",c:"Pharmacology",ex:"The vaccine is an intramuscular injection."},
+{w:"Sublingual",syl:["sub","LING","gwul"],stress:1,ph:"sub-LING-gwul",d:"Placed under the tongue to dissolve.",c:"Pharmacology",ex:"Nitroglycerin is taken sublingual for chest pain."},
+{w:"Contraindication",syl:["kon","truh","in","dih","KAY","shun"],stress:4,ph:"kon-truh-in-dih-KAY-shun",d:"A reason a treatment should NOT be used.",c:"Pharmacology",ex:"Pregnancy is a contraindication for this drug."},
+{w:"Titration",syl:["ty","TRAY","shun"],stress:1,ph:"ty-TRAY-shun",d:"Slowly adjusting a dose to get the right effect.",c:"Pharmacology",ex:"The drip requires careful titration."}
+];
+const CATS=[...new Set(TERMS.map(t=>t.c))];
+const BADGES=[
+ {id:"first",icon:"🌱",name:"First Steps",desc:"Complete your first practice",test:s=>s.totalAttempts>=1},
+ {id:"anat",icon:"🦴",name:"Anatomy Starter",desc:"Master 3 anatomy terms",test:s=>masteredIn("Anatomy")>=3},
+ {id:"meds",icon:"💊",name:"Medication Master",desc:"Master 4 medication terms",test:s=>masteredIn("Medications")>=4},
+ {id:"vitals",icon:"🫀",name:"Vital Sign Pro",desc:"Master 5 vital sign terms",test:s=>masteredIn("Vital Signs")>=5},
+ {id:"streak3",icon:"🔥",name:"3-Day Streak",desc:"Study 3 days in a row",test:s=>s.streak>=3},
+ {id:"streak5",icon:"🚒",name:"5-Day Streak",desc:"Study 5 days in a row",test:s=>s.streak>=5},
+ {id:"pro",icon:"🎤",name:"Pronunciation Pro",desc:"Score 90+ on 5 terms",test:s=>Object.values(s.terms).filter(t=>t.best>=90).length>=5},
+ {id:"star50",icon:"⭐",name:"Star Collector",desc:"Earn 50 stars",test:s=>s.stars>=50},
+ {id:"star150",icon:"🌟",name:"Star Champion",desc:"Earn 150 stars",test:s=>s.stars>=150},
+ {id:"quiz10",icon:"🧠",name:"Quiz Whiz",desc:"Answer 10 quiz questions right",test:s=>s.quizRight>=10},
+ {id:"master10",icon:"🎓",name:"Term Tamer",desc:"Master 10 terms",test:s=>masteredCount()>=10},
+ {id:"master25",icon:"🏆",name:"Dean's List",desc:"Master 25 terms",test:s=>masteredCount()>=25},
+];
+const LEVELS=[{n:"Beginner Nurse",at:0},{n:"Student Nurse",at:40},{n:"Clinical Rookie",at:100},{n:"Confident Learner",at:200},{n:"Ward Ready",at:350},{n:"Advanced Student",at:550}];
+
+/* ================= STATE ================= */
+const todayStr=()=>new Date().toISOString().slice(0,10);
+let S=defaultState();
+function defaultState(){return{stars:0,streak:0,lastDay:null,todayCount:0,todayDate:todayStr(),weekCount:0,weekStart:weekKey(),totalAttempts:0,quizRight:0,terms:{},favs:[],badges:[],scoreHist:[],
+ settings:{sound:true,dark:false,rate:0.9,diff:"normal",goal:10,cats:[...CATS]}}}
+function weekKey(){const d=new Date();d.setDate(d.getDate()-d.getDay());return d.toISOString().slice(0,10)}
+function ts(w){if(!S.terms[w])S.terms[w]={status:"new",attempts:0,best:0,quizR:0,quizW:0,weak:false};return S.terms[w]}
+function masteredCount(){return Object.values(S.terms).filter(t=>t.status==="mastered").length}
+function masteredIn(cat){return TERMS.filter(t=>t.c===cat&&ts(t.w).status==="mastered").length}
+
+let memoryOnly=false;
+async function saveState(){try{if(window.storage)await window.storage.set("nursespeak-v1",JSON.stringify(S));}catch(e){memoryOnly=true}}
+async function loadState(){try{if(window.storage){const r=await window.storage.get("nursespeak-v1");if(r&&r.value){const p=JSON.parse(r.value);S={...defaultState(),...p,settings:{...defaultState().settings,...(p.settings||{})}}}}}catch(e){/* fresh start */}}
+
+/* ================= AUDIO / SPEECH ================= */
+function speak(term,slow=false){
+ if(!S.settings.sound){toast("🔇 Sound is off — enable it in Settings");return}
+ try{speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(term.say||term.w);
+  u.rate=slow?0.55:parseFloat(S.settings.rate);u.lang="en-US";
+  // light up syllables roughly in sequence while speaking (practice view)
+  if(currentView==="practice"&&practiceTerm&&term.w===practiceTerm.w){
+    const syls=document.querySelectorAll("#pSyls .syl");const dur=(term.syl.length*260)/(u.rate);
+    syls.forEach((el,i)=>{setTimeout(()=>{el.classList.add("lit");setTimeout(()=>el.classList.remove("lit"),300)},(i*dur)/term.syl.length)});}
+  speechSynthesis.speak(u);
+ }catch(e){toast("Audio isn't available in this browser")}
+}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function listenOnce(){return new Promise((resolve,reject)=>{
+ if(!SR){reject("unsupported");return}
+ const r=new SR();r.lang="en-US";r.interimResults=false;r.maxAlternatives=5;
+ let done=false;
+ r.onresult=e=>{done=true;const alts=[...e.results[0]].map(a=>a.transcript);resolve(alts)};
+ r.onerror=e=>{if(!done)reject(e.error)};
+ r.onend=()=>{if(!done)reject("noinput")};
+ try{r.start()}catch(e){reject("busy")}
+});}
+
+/* scoring: best similarity across recognition alternatives */
+function lev(a,b){const m=a.length,n=b.length,dp=Array.from({length:m+1},(_,i)=>[i,...Array(n).fill(0)]);for(let j=0;j<=n;j++)dp[0][j]=j;
+ for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)dp[i][j]=Math.min(dp[i-1][j]+1,dp[i][j-1]+1,dp[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return dp[m][n]}
+function norm(s){return s.toLowerCase().replace(/[^a-z]/g,"")}
+function scoreAttempt(term,alts){
+ const target=norm(term.say||term.w);let best=0,heard=alts[0]||"";
+ for(const a of alts){const words=a.toLowerCase().split(/\s+/);
+   const cands=[norm(a),...words.map(norm)];
+   for(const c of cands){if(!c)continue;const sim=1-lev(target,c)/Math.max(target.length,c.length);
+     if(sim>best){best=sim;heard=a}}}
+ // exact word presence boosts
+ if(alts.some(a=>norm(a).includes(target)))best=Math.max(best,0.97);
+ return{score:Math.round(best*100),heard};
+}
+/* rough syllable diagnosis: find where the heard string diverges from target */
+function syllableFeedback(term,heardRaw){
+ const target=norm(term.say||term.w),heard=norm(heardRaw);
+ const lens=term.syl.map(s=>norm(s).length||1),total=lens.reduce((a,b)=>a+b,0);
+ // common prefix / suffix
+ let p=0;while(p<target.length&&p<heard.length&&target[p]===heard[p])p++;
+ let q=0;while(q<target.length-p&&q<heard.length-p&&target[target.length-1-q]===heard[heard.length-1-q])q++;
+ const badStart=p,badEnd=target.length-q; // [badStart,badEnd) mismatched region in target
+ const out=[];let acc=0;
+ for(let i=0;i<lens.length;i++){const s=acc,e=acc+lens[i];acc=e;
+   out.push(badStart<badEnd&&s<badEnd&&e>badStart?"miss":"ok")}
+ return out;
+}
+
+/* ================= GAMIFICATION ================= */
+function award(n,reason){S.stars+=n;bumpDaily();checkBadges();renderStats();saveState();
+ if(reason)toast(`⭐ +${n} ${reason}`)}
+function bumpDaily(){
+ const t=todayStr();
+ if(S.todayDate!==t){S.todayDate=t;S.todayCount=0}
+ if(S.weekStart!==weekKey()){S.weekStart=weekKey();S.weekCount=0}
+ S.todayCount++;S.weekCount++;
+ if(S.lastDay!==t){
+   const y=new Date();y.setDate(y.getDate()-1);
+   S.streak=(S.lastDay===y.toISOString().slice(0,10))?S.streak+1:1;
+   S.lastDay=t;
+ }
+}
+function checkBadges(){for(const b of BADGES){if(!S.badges.includes(b.id)&&b.test(S)){S.badges.push(b.id);celebrate();toast(`🏅 Badge earned: ${b.name}!`)}}}
+function levelInfo(){let lvl=0;for(let i=0;i<LEVELS.length;i++)if(S.stars>=LEVELS[i].at)lvl=i;
+ const next=LEVELS[lvl+1];return{i:lvl+1,name:LEVELS[lvl].n,next,pct:next?Math.min(100,Math.round((S.stars-LEVELS[lvl].at)/(next.at-LEVELS[lvl].at)*100)):100}}
+function recordPractice(term,score){
+ const st=ts(term.w);st.attempts++;S.totalAttempts++;
+ if(score>st.best)st.best=score;
+ st.weak=score<70&&st.best<85;
+ if(st.best>=85&&st.attempts>=2)st.status="mastered";
+ else if(st.attempts>0)st.status=st.status==="mastered"?"mastered":"practicing";
+ S.scoreHist.push(score);if(S.scoreHist.length>10)S.scoreHist.shift();
+ if(score>=85)award(3);else if(score>=60)award(1);else bumpDaily();
+ checkBadges();renderStats();saveState();
+}
+function recordQuiz(term,right){
+ const st=ts(term.w);
+ if(right){st.quizR++;S.quizRight++;if(st.status==="new")st.status="practicing";
+   if(st.quizR>=3&&st.best>=70)st.status="mastered";}
+ else{st.quizW++;st.weak=true}
+ bumpDaily();checkBadges();saveState();
+}
+
+/* ================= UI HELPERS ================= */
+const $=id=>document.getElementById(id);
+let currentView="dashboard";
+const NAV=[["dashboard","Dashboard","M3 11.5 12 4l9 7.5M5 10v10h14V10"],["dictionary","Dictionary","M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zm0 0a2 2 0 0 0 2 2h13"],["practice","Practice","M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3zM5 11a7 7 0 0 0 14 0M12 18v3"],["quiz","Quiz","M9 9a3 3 0 1 1 4 2.83c-.6.21-1 .79-1 1.42V14m0 3.5v.5"],["rewards","Rewards","M8 21h8m-4-4v4m-6-17h12v5a6 6 0 0 1-12 0V4zM6 6H4a2 2 0 0 0 2 4m12-4h2a2 2 0 0 1-2 4"],["progress","Progress","M4 20V10m6 10V4m6 16v-7"],["settings","Settings","M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm8 3a8 8 0 0 1-.1 1.2l2 1.5-2 3.4-2.3-.9a8 8 0 0 1-2 1.2L15 21H9l-.5-2.6a8 8 0 0 1-2-1.2l-2.4.9-2-3.4 2-1.5A8 8 0 0 1 4 12c0-.4 0-.8.1-1.2l-2-1.5 2-3.4 2.3.9a8 8 0 0 1 2-1.2L9 3h6l.5 2.6a8 8 0 0 1 2 1.2l2.4-.9 2 3.4-2 1.5c.1.4.1.8.1 1.2z"]];
+function buildNav(){
+ const mk=(v,label,path,mobile)=>`<button class="nav-btn${v===currentView?" active":""}" data-v="${v}" onclick="go('${v}')" aria-label="${label}">
+  <svg width="${mobile?20:18}" height="${mobile?20:18}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="${path}"/></svg>${label}</button>`;
+ $("sidenav").innerHTML=NAV.map(n=>mk(...n,false)).join("");
+ $("bottomnav").innerHTML=NAV.map(n=>mk(...n,true)).join("");
+}
+function go(v){currentView=v;
+ document.querySelectorAll(".view").forEach(el=>el.classList.toggle("active",el.id==="view-"+v));
+ document.querySelectorAll(".nav-btn").forEach(b=>b.classList.toggle("active",b.dataset.v===v));
+ if(v==="dashboard")renderDash();if(v==="dictionary")renderDict();if(v==="rewards")renderRewards();
+ if(v==="progress")renderProgress();if(v==="practice"&&!practiceTerm)nextPracticeTerm();
+ window.scrollTo({top:0});
+}
+let toastT;
+function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove("show"),2600)}
+function celebrate(){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+ const colors=["#0E8E8B","#E8A23D","#2E9E6B","#6BD6D2","#D45B52"];
+ for(let i=0;i<36;i++){const c=document.createElement("div");c.className="confetti";
+  c.style.cssText=`left:${Math.random()*100}vw;width:${6+Math.random()*6}px;height:${8+Math.random()*8}px;background:${colors[i%5]};animation-duration:${1.6+Math.random()*1.4}s;animation-delay:${Math.random()*.4}s`;
+  document.body.appendChild(c);setTimeout(()=>c.remove(),3600)}}
+function statusChip(st){return st==="mastered"?'<span class="chip chip-good">✓ Mastered</span>':st==="practicing"?'<span class="chip chip-warn">Practicing</span>':'<span class="chip chip-mut">New</span>'}
+
+/* ================= DASHBOARD ================= */
+function renderStats(){
+ $("statStars").textContent=S.stars;$("statStreak").textContent=S.streak;
+ $("statMastered").textContent=masteredCount();
+ const L=levelInfo();$("statLevel").textContent=L.i;$("statLevelName").textContent=L.name;
+ document.querySelectorAll(".streakNum").forEach(e=>e.textContent=S.streak);
+ const g=S.settings.goal,c=S.todayDate===todayStr()?S.todayCount:0;
+ $("goalChip").textContent=`${Math.min(c,g)} / ${g}`;
+ $("goalBar").style.width=Math.min(100,c/g*100)+"%";
+ $("goalMsg").textContent=c>=g?"🎉 Goal reached — amazing consistency!":c>0?`${g-c} more to hit today's goal. Keep going!`:"Practice or quiz a term to get started.";
+}
+let wod;
+function renderDash(){
+ renderStats();
+ // word of the day — stable per date
+ const seed=todayStr().split("-").reduce((a,b)=>a+parseInt(b),0);
+ wod=TERMS[seed%TERMS.length];
+ $("wodWord").textContent=wod.w;$("wodPhon").textContent=wod.ph;$("wodDef").textContent=wod.d;
+ // weak terms
+ const weak=TERMS.filter(t=>{const st=S.terms[t.w];return st&&(st.weak||(st.status==="practicing"&&st.best<85&&st.attempts>0))}).slice(0,5);
+ $("weakList").innerHTML=weak.length?weak.map(t=>`
+  <div class="catrow"><div class="name" style="width:auto;min-width:120px">${t.w}</div>
+   <span class="chip chip-bad">best ${ts(t.w).best}</span>
+   <div style="flex:1"></div>
+   <button class="btn btn-ghost btn-sm" onclick="practiceWord('${t.w}')">🎤 Practice</button></div>`).join("")
+  :'<div class="empty">No weak terms yet — they\'ll appear here after you practice. 💪</div>';
+}
+function startContinuePractice(){go("practice");nextPracticeTerm()}
+
+/* ================= DICTIONARY ================= */
+let dictCat="All",favOnly=false;
+function renderDictCats(){
+ $("dictCats").innerHTML=["All",...CATS].map(c=>`<button class="catpill${c===dictCat?" active":""}" onclick="setDictCat('${c}')">${c}</button>`).join("")}
+function setDictCat(c){dictCat=c;renderDict()}
+function renderDict(){
+ renderDictCats();
+ const q=$("dictSearch").value.trim().toLowerCase();
+ let list=TERMS.filter(t=>(dictCat==="All"||t.c===dictCat)
+   &&(!favOnly||S.favs.includes(t.w))
+   &&(!q||t.w.toLowerCase().includes(q)||t.d.toLowerCase().includes(q)||t.c.toLowerCase().includes(q)));
+ $("dictCount").textContent=`${list.length} of ${TERMS.length} terms · tap 🔊 to hear, ★ to save`;
+ $("dictList").innerHTML=list.length?list.map(t=>{
+  const st=ts(t.w),fav=S.favs.includes(t.w);
+  return`<div class="card termcard">
+   <div class="termhead"><div><div class="termword">${t.w}</div><div class="phon">${t.ph}</div></div>
+    <div style="display:flex;gap:6px">
+     <button class="iconbtn" title="Listen" aria-label="Listen to ${t.w}" onclick="speakWord('${t.w}')">🔊</button>
+     <button class="iconbtn${fav?" fav":""}" title="Favorite" aria-label="Favorite ${t.w}" onclick="toggleFav('${t.w}')">★</button>
+    </div></div>
+   <div class="termdef">${t.d}</div>
+   <div class="termex">"${t.ex}"</div>
+   <div class="termfoot"><span class="chip chip-teal">${t.c}</span>${statusChip(st.status)}
+    <div style="flex:1"></div><button class="btn btn-ghost btn-sm" onclick="practiceWord('${t.w}')">🎤 Practice</button></div>
+  </div>`}).join(""):'<div class="empty" style="grid-column:1/-1">No terms match your search. Try a different word or category.</div>';
+}
+function speakWord(w){speak(TERMS.find(t=>t.w===w))}
+function toggleFav(w){const i=S.favs.indexOf(w);i>=0?S.favs.splice(i,1):S.favs.push(w);saveState();renderDict();
+ if(i<0)toast("★ Added to favorites")}
+
+/* ================= PRACTICE ================= */
+let practiceTerm=null,listening=false;
+function activeTerms(){const a=TERMS.filter(t=>S.settings.cats.includes(t.c));return a.length?a:TERMS}
+function pickPracticeTerm(){
+ const pool=activeTerms();
+ const weak=pool.filter(t=>{const st=S.terms[t.w];return st&&st.weak});
+ const fresh=pool.filter(t=>!S.terms[t.w]||S.terms[t.w].status==="new");
+ const prac=pool.filter(t=>ts(t.w).status==="practicing");
+ const r=Math.random();
+ const bucket=(weak.length&&r<.4)?weak:(fresh.length&&r<.75)?fresh:(prac.length?prac:pool);
+ let t=bucket[Math.floor(Math.random()*bucket.length)];
+ if(practiceTerm&&t.w===practiceTerm.w&&pool.length>1)t=pool[(pool.indexOf(t)+1)%pool.length];
+ return t;
+}
+function practiceWord(w){go("practice");setPracticeTerm(TERMS.find(t=>t.w===w))}
+function nextPracticeTerm(){setPracticeTerm(pickPracticeTerm())}
+function setPracticeTerm(t){
+ practiceTerm=t;
+ $("pCat").textContent=t.c;$("pWord").textContent=t.w;$("pPhonFull").textContent=t.ph;$("pDef").textContent=t.d;
+ $("pSyls").innerHTML=t.syl.map((s,i)=>`<span class="syl${i===t.stress?" stress":""}">${s}</span>`).join("");
+ $("pFeedback").textContent="";$("pHeard").textContent="";$("pScoreWrap").style.display="none";
+ $("micHint").textContent="Tap to speak";
+}
+const ENCOURAGE={hi:["Great job — your pronunciation is on point! 🎉","Excellent! That sounded just right.","Perfect — say it like that on the unit. 👏"],
+ mid:["You got most of it right — one more time!","Close! Listen once more and repeat.","Nice try — let's polish that highlighted syllable."],
+ low:["Nice try — listen once more and repeat slowly.","Let's break it down syllable by syllable.","Don't worry, this one trips up everyone. Try again!"]};
+async function doSpeak(){
+ if(!practiceTerm||listening)return;
+ if(!SR){$("pFeedback").textContent="Speech recognition isn't supported in this browser.";
+  $("pHeard").textContent="Try Chrome or Edge — or keep using Listen mode to learn by ear.";return}
+ listening=true;$("micBtn").classList.add("listening");$("micHint").textContent="Listening… say it now";
+ $("pFeedback").textContent="";$("pHeard").textContent="";
+ try{
+  const alts=await listenOnce();
+  const{score,heard}=scoreAttempt(practiceTerm,alts);
+  showResult(score,heard);
+ }catch(err){
+  if(err==="not-allowed"||err==="service-not-allowed"){
+   $("pFeedback").innerHTML='<span style="color:var(--warn)">Microphone permission was denied.</span>';
+   $("pHeard").textContent="You can still learn by ear: use Listen + Slow replay, then check yourself with the spelling and meaning quizzes.";
+  }else if(err==="noinput"||err==="no-speech"){
+   $("pFeedback").textContent="I didn't catch that — try speaking a little louder.";
+  }else{$("pFeedback").textContent="Hmm, the microphone had trouble. Try again."}
+ }
+ listening=false;$("micBtn").classList.remove("listening");$("micHint").textContent="Tap to speak";
+}
+function showResult(score,heard){
+ const t=practiceTerm,syls=document.querySelectorAll("#pSyls .syl");
+ $("pScoreWrap").style.display="block";
+ const ring=$("ringFg");ring.style.strokeDashoffset=264-(264*score/100);
+ ring.style.stroke=score>=85?"var(--good)":score>=60?"var(--warn)":"var(--bad)";
+ $("ringTxt").textContent=score;
+ $("pHeard").textContent=heard?`I heard: “${heard}”`:"";
+ let pool,cls;
+ if(score>=85){pool=ENCOURAGE.hi;cls="var(--good)";syls.forEach(s=>{s.className=s.className.replace(/ (ok|miss)/g,"")+" ok"});celebrateSmall()}
+ else{pool=score>=60?ENCOURAGE.mid:ENCOURAGE.low;cls=score>=60?"var(--warn)":"var(--bad)";
+  const fb=syllableFeedback(t,heard||"");
+  syls.forEach((s,i)=>{s.className=s.className.replace(/ (ok|miss)/g,"")+(fb[i]==="miss"?" miss":" ok")});
+  const missIdx=fb.indexOf("miss");
+  if(missIdx>=0)pool=[...pool,`Let's practice the “${t.syl[missIdx]}” part again.`];
+ }
+ const msg=pool[Math.floor(Math.random()*pool.length)];
+ $("pFeedback").innerHTML=`<span style="color:${cls}">${score>=85?"✅ Correct!":score>=60?"🟡 Close, try again":"🔁 Let's try that again"}</span> — ${msg}`;
+ recordPractice(t,score);
+ // replay correct pronunciation after a beat
+ if(S.settings.sound)setTimeout(()=>speak(t),900);
+}
+function celebrateSmall(){if(Math.random()<.5)celebrate()}
+
+/* ================= QUIZ ================= */
+let quiz=null,quizTimer=null;
+const DIFFN={easy:3,normal:4,hard:5};
+function startQuiz(mode){
+ const pool=activeTerms().slice();shuffle(pool);
+ const n=mode==="timed"?10:8;
+ quiz={mode,items:pool.slice(0,Math.min(n,pool.length)),i:0,stars:0,answered:false};
+ $("quizMenu").style.display="none";$("quizPlay").style.display="block";
+ $("quizTimerBar").style.display=mode==="timed"?"block":"none";
+ renderQuizQ();
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function quizOptions(answer,key){
+ const k=DIFFN[S.settings.diff];
+ const others=shuffle(TERMS.filter(t=>t.w!==answer.w)).slice(0,k-1);
+ return shuffle([answer,...others]).map(t=>({t,val:key(t)}));
+}
+function renderQuizQ(){
+ clearInterval(quizTimer);
+ const q=quiz,t=q.items[q.i];q.answered=false;
+ $("quizProg").textContent=`${q.i+1} / ${q.items.length}`;
+ $("quizScore").textContent=`★ ${q.stars}`;
+ const box=$("quizQ");
+ const mode=q.mode==="timed"?"mc":q.mode;
+ if(mode==="mc"){
+  box.innerHTML=`<h2 style="margin-bottom:4px">What does “${t.w}” mean?</h2><div class="phon" style="margin-bottom:14px">${t.ph} <button class="iconbtn" style="vertical-align:middle" onclick="speakWord('${t.w}')" aria-label="Listen">🔊</button></div>
+   ${quizOptions(t,x=>x.d).map(o=>`<button class="quiz-opt" data-w="${o.t.w}" onclick="answerQuiz(this,'${t.w}')">${o.val}</button>`).join("")}`;
+ }else if(mode==="rev"){
+  box.innerHTML=`<h2 style="margin-bottom:14px">Which term means: “${t.d}”</h2>
+   ${quizOptions(t,x=>x.w).map(o=>`<button class="quiz-opt" data-w="${o.t.w}" onclick="answerQuiz(this,'${t.w}')"><b>${o.val}</b> <span class="phon" style="font-weight:500">· ${o.t.ph}</span></button>`).join("")}`;
+ }else if(mode==="audio"){
+  box.innerHTML=`<h2 style="margin-bottom:6px">Which word do you hear?</h2>
+   <button class="btn btn-ghost" style="margin-bottom:14px" onclick="speakWord('${t.w}')">🔊 Play audio</button>
+   ${quizOptions(t,x=>x.w).map(o=>`<button class="quiz-opt" data-w="${o.t.w}" onclick="answerQuiz(this,'${t.w}')">${o.val}</button>`).join("")}`;
+  setTimeout(()=>speak(t),350);
+ }else if(mode==="spell"){
+  box.innerHTML=`<h2 style="margin-bottom:6px">Spell the word you hear</h2>
+   <div class="sub" style="margin-bottom:12px">Hint: ${t.d}</div>
+   <button class="btn btn-ghost btn-sm" style="margin-bottom:12px" onclick="speakWord('${t.w}')">🔊 Replay</button>
+   <input class="spellinput" id="spellIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type the term…">
+   <button class="btn btn-primary" style="margin-top:12px;width:100%" onclick="answerSpell('${t.w}')">Check spelling</button>
+   <div id="spellFb" class="feedback-line" style="margin-top:10px"></div>`;
+  setTimeout(()=>{speak(t);$("spellIn").focus()},350);
+  $("spellIn").addEventListener("keydown",e=>{if(e.key==="Enter")answerSpell(t.w)});
+ }else if(mode==="say"){
+  box.innerHTML=`<h2 style="margin-bottom:6px">Say the term that means:</h2>
+   <div style="font-size:1.02rem;font-weight:600;margin-bottom:6px">“${t.d}”</div>
+   <div class="sub" style="margin-bottom:14px">Category: ${t.c} · ${t.syl.length} syllable${t.syl.length>1?"s":""}</div>
+   <button class="btn btn-primary" id="sayBtn" onclick="answerSay('${t.w}')">🎤 Speak now</button>
+   <button class="btn btn-ghost btn-sm" style="margin-left:8px" onclick="revealSay('${t.w}')">Show answer</button>
+   <div id="sayFb" class="feedback-line" style="margin-top:12px"></div>`;
+ }
+ if(q.mode==="timed"){let left=15;const bar=$("quizTimerBar").firstElementChild;bar.style.width="100%";
+  quizTimer=setInterval(()=>{left--;bar.style.width=(left/15*100)+"%";
+   if(left<=0){clearInterval(quizTimer);if(!q.answered){q.answered=true;recordQuiz(t,false);toast("⏱ Time's up!");markCorrect(t.w);setTimeout(nextQuizQ,1200)}}},1000)}
+}
+function markCorrect(w){document.querySelectorAll(".quiz-opt").forEach(b=>{if(b.dataset.w===w)b.classList.add("right");b.disabled=true})}
+function answerQuiz(btn,answerW){
+ if(quiz.answered)return;quiz.answered=true;clearInterval(quizTimer);
+ const right=btn.dataset.w===answerW,t=quiz.items[quiz.i];
+ if(right){btn.classList.add("right");quiz.stars+=2;award(2);}
+ else{btn.classList.add("wrong");markCorrect(answerW)}
+ document.querySelectorAll(".quiz-opt").forEach(b=>b.disabled=true);
+ recordQuiz(t,right);
+ setTimeout(nextQuizQ,right?900:1600);
+}
+function answerSpell(w){
+ if(quiz.answered)return;
+ const val=norm($("spellIn").value),target=norm(w);
+ quiz.answered=true;const t=quiz.items[quiz.i];const right=val===target;
+ if(right){$("spellFb").innerHTML='<span style="color:var(--good)">✅ Perfect spelling!</span>';quiz.stars+=2;award(2)}
+ else{$("spellFb").innerHTML=`<span style="color:var(--bad)">Not quite.</span> It's spelled <b>${w}</b>.`}
+ recordQuiz(t,right);setTimeout(nextQuizQ,right?1000:2000);
+}
+async function answerSay(w){
+ if(quiz.answered)return;
+ const t=quiz.items[quiz.i],fb=$("sayFb"),btn=$("sayBtn");
+ if(!SR){fb.textContent="Speech recognition isn't supported here — use Show answer, then say it aloud to yourself.";return}
+ btn.disabled=true;btn.textContent="🎙 Listening…";fb.textContent="";
+ try{const alts=await listenOnce();const{score,heard}=scoreAttempt(t,alts);
+  quiz.answered=true;const right=score>=70;
+  fb.innerHTML=right?`<span style="color:var(--good)">✅ Yes — “${t.w}”! (score ${score})</span>`
+   :`<span style="color:var(--bad)">I heard “${heard}”.</span> The answer is <b>${t.w}</b> (${t.ph}).`;
+  if(right){quiz.stars+=3;award(3)}
+  recordQuiz(t,right);recordPractice(t,score);
+  if(S.settings.sound)setTimeout(()=>speak(t),600);
+  setTimeout(nextQuizQ,right?1300:2400);
+ }catch(err){
+  btn.disabled=false;btn.textContent="🎤 Speak now";
+  fb.textContent=err==="not-allowed"?"Microphone permission denied — use Show answer instead.":"Didn't catch that — try again.";
+ }
+}
+function revealSay(w){const t=quiz.items[quiz.i];
+ $("sayFb").innerHTML=`The answer is <b>${t.w}</b> — ${t.ph}`;speak(t);
+ if(!quiz.answered){quiz.answered=true;recordQuiz(t,false);setTimeout(nextQuizQ,2200)}}
+function nextQuizQ(){quiz.i++;if(quiz.i>=quiz.items.length)endQuiz();else renderQuizQ()}
+function endQuiz(early=false){
+ clearInterval(quizTimer);
+ if(!early&&quiz){celebrate();toast(`🎉 Quiz complete! You earned ★ ${quiz.stars}`)}
+ quiz=null;$("quizPlay").style.display="none";$("quizMenu").style.display="grid";renderStats();
+}
+
+/* ================= REWARDS ================= */
+function renderRewards(){
+ const L=levelInfo();
+ $("lvlNum").textContent=L.i;$("lvlName").textContent=L.name;
+ $("lvlNext").textContent=L.next?`${L.next.at-S.stars} more stars to reach ${L.next.n}`:"Top level reached — you're an Advanced Student! 🎓";
+ $("lvlBar").style.width=L.pct+"%";
+ const wk=S.weekStart===weekKey()?S.weekCount:0,wg=S.settings.goal*5;
+ $("weekMsg").textContent=`${Math.min(wk,wg)} of ${wg} practice items this week`;
+ $("weekBar").style.width=Math.min(100,wk/wg*100)+"%";
+ $("badgeGrid").innerHTML=BADGES.map(b=>`<div class="card badge${S.badges.includes(b.id)?" earned":""}">
+  <div class="badge-ico">${b.icon}</div><div class="badge-name">${b.name}</div><div class="badge-desc">${b.desc}</div></div>`).join("");
+}
+
+/* ================= PROGRESS ================= */
+let statusFilter="all";
+function renderProgress(){
+ $("catProgress").innerHTML=CATS.map(c=>{
+  const total=TERMS.filter(t=>t.c===c).length,m=masteredIn(c),pct=Math.round(m/total*100);
+  return`<div class="catrow"><div class="name">${c}</div><div class="progressbar"><div style="width:${pct}%"></div></div><div class="pct">${m}/${total} · ${pct}%</div></div>`}).join("");
+ const h=S.scoreHist;
+ $("scoreHist").innerHTML=h.length?h.map(s=>`<div class="histbar" style="height:${Math.max(5,s)}%;background:${s>=85?"var(--good)":s>=60?"var(--warn)":"var(--bad)"}"><span>${s}</span></div>`).join("")
+  :'<div class="empty" style="width:100%">Practice pronunciation to see your scores here.</div>';
+ renderStatusList();
+}
+function renderStatusList(){
+ let list=TERMS.filter(t=>{const st=ts(t.w);
+  if(statusFilter==="all")return true;
+  if(statusFilter==="review")return st.weak;
+  return st.status===statusFilter});
+ $("statusList").innerHTML=list.length?list.map(t=>{const st=ts(t.w);
+  return`<div class="catrow"><div class="name" style="width:150px">${t.w}</div>${statusChip(st.status)}
+   ${st.weak?'<span class="chip chip-bad">review</span>':""}
+   <div style="flex:1"></div>
+   <span class="pct" style="width:auto">${st.attempts?`best ${st.best}`:"—"}</span>
+   <button class="iconbtn" onclick="speakWord('${t.w}')" aria-label="Listen">🔊</button>
+   <button class="btn btn-ghost btn-sm" onclick="practiceWord('${t.w}')">Practice</button></div>`}).join("")
+  :'<div class="empty">Nothing here yet.</div>';
+}
+
+/* ================= SETTINGS ================= */
+function bindSettings(){
+ const sync=()=>{
+  $("setSound").classList.toggle("on",S.settings.sound);$("setSound").setAttribute("aria-checked",S.settings.sound);
+  $("setDark").classList.toggle("on",S.settings.dark);$("setDark").setAttribute("aria-checked",S.settings.dark);
+  document.body.dataset.theme=S.settings.dark?"dark":"light";
+  $("setRate").value=String(S.settings.rate);$("setDiff").value=S.settings.diff;$("setGoal").value=String(S.settings.goal);
+  $("setCats").innerHTML=CATS.map(c=>`<button class="catcheck${S.settings.cats.includes(c)?" on":""}" onclick="toggleCat('${c}')">${S.settings.cats.includes(c)?"✓ ":""}${c}</button>`).join("");
+ };
+ $("setSound").onclick=()=>{S.settings.sound=!S.settings.sound;sync();saveState()};
+ $("setDark").onclick=()=>{S.settings.dark=!S.settings.dark;sync();saveState()};
+ $("setRate").onchange=e=>{S.settings.rate=parseFloat(e.target.value);saveState()};
+ $("setDiff").onchange=e=>{S.settings.diff=e.target.value;saveState()};
+ $("setGoal").onchange=e=>{S.settings.goal=parseInt(e.target.value);renderStats();saveState()};
+ window.toggleCat=c=>{const i=S.settings.cats.indexOf(c);
+  if(i>=0){if(S.settings.cats.length===1){toast("Keep at least one category selected");return}S.settings.cats.splice(i,1)}
+  else S.settings.cats.push(c);sync();saveState()};
+ $("resetBtn").onclick=()=>{
+  if(confirm("Reset all progress? Stars, streaks, badges, and history will be cleared.")){
+   const dark=S.settings.dark;S=defaultState();S.settings.dark=dark;
+   document.body.dataset.theme=dark?"dark":"light";
+   saveState();sync();renderStats();renderDash();toast("Progress reset. Fresh start! 🌱")}};
+ sync();
+}
+
+/* ================= INIT ================= */
+async function init(){
+ await loadState();
+ // streak decay check: if last study was before yesterday, streak resets visually on next bump
+ const y=new Date();y.setDate(y.getDate()-1);
+ if(S.lastDay&&S.lastDay!==todayStr()&&S.lastDay!==y.toISOString().slice(0,10))S.streak=0;
+ buildNav();bindSettings();renderStats();renderDash();renderDict();
+ $("dictSearch").addEventListener("input",renderDict);
+ $("favFilterBtn").onclick=()=>{favOnly=!favOnly;$("favFilterBtn").classList.toggle("btn-primary",favOnly);$("favFilterBtn").classList.toggle("btn-ghost",!favOnly);renderDict()};
+ $("wodPlay").onclick=()=>speak(wod);
+ $("wodPractice").onclick=()=>practiceWord(wod.w);
+ $("pListen").onclick=()=>speak(practiceTerm);
+ $("pSlow").onclick=()=>speak(practiceTerm,true);
+ $("pSpeak").onclick=doSpeak;$("micBtn").onclick=doSpeak;
+ document.querySelectorAll("#statusTabs .catpill").forEach(b=>b.onclick=()=>{statusFilter=b.dataset.st;
+  document.querySelectorAll("#statusTabs .catpill").forEach(x=>x.classList.toggle("active",x===b));renderStatusList()});
+ go("dashboard");
+ // warm up voices (some browsers load async)
+ if(window.speechSynthesis)speechSynthesis.getVoices();
+}
+init();
+</script>
+</body>
+</html>
